@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yggdrasil Arcade - Portal Místico de Jogos APK</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-dark: #09120e;
+      --bg-panel: rgba(15, 29, 23, 0.92);
+      --gold: #e5b84b;
+      --gold-glow: rgba(229, 184, 75, 0.4);
+      --rune-blue: #38bdf8;
+      --mushroom-purple: #a855f7;
+      --text-light: #e2e8f0;
+      --border-wood: #5c4024;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(168, 85, 247, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(56, 189, 248, 0.15) 0%, transparent 40%),
+        linear-gradient(to bottom, rgba(9, 18, 14, 0.75), rgba(9, 18, 14, 0.95)),
+        url('https://unsplash.com');
+      background-size: cover;
+      background-attachment: fixed;
+      color: var(--text-light);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 5%;
+      background: rgba(8, 16, 12, 0.9);
+      border-bottom: 2px solid var(--border-wood);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.8);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .logo {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: 1.4rem;
+      color: var(--gold);
+      text-shadow: 0 0 12px var(--gold-glow);
+      cursor: pointer;
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: var(--text-light);
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: 0.9rem;
+      margin-left: 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    nav button:hover {
+      color: var(--gold);
+      text-shadow: 0 0 8px var(--gold);
+    }
+    .hero {
+      text-align: center;
+      padding: 70px 20px 60px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .hero h1 {
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: 2.8rem;
+      color: var(--gold);
+      text-shadow: 0 4px 15px rgba(0,0,0,0.9), 0 0 20px var(--gold-glow);
+      margin-bottom: 15px;
+    }
+    .hero p {
+      font-size: 1.1rem;
+      color: #cbd5e1;
+      margin-bottom: 45px;
+    }
+    .main-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 25px;
+      flex-wrap: wrap;
+    }
+    .rune-btn {
+      padding: 24px 35px;
+      font-family: 'Cinzel Decorative', cursive;
+      font-size: 1.25rem;
+      font-weight: 900;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 3px solid;
+      min-width: 280px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+    }
+    .btn-publish {
+      background: linear-gradient(145deg, #2c1e12, #1a110a);
+      border-color: var(--gold);
+      color: var(--gold);
+      box-shadow: 0 0 20px rgba(229, 184, 75, 0.25);
+    }
+    .btn-publish:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 35px rgba(229, 184, 75, 0.6);
+    }
+    .btn-download {
+      background: linear-gradient(145deg, #0f2936, #08171f);
+      border-color: var(--rune-blue);
+      color: #7dd3fc;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.25);
+    }
+    .btn-download:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 35px rgba(56, 189, 248, 0.6);
+    }
+    #secret-panda {
+      position: fixed;
+      bottom: 18px;
+      right: 22px;
+      width: 56px;
+      height: 56px;
+      opacity: 0.30;
+      filter: brightness(0.65) contrast(1.1) drop-shadow(0 0 4px #000);
+      cursor: default;
+      user-select: none;
+      z-index: 40;
+    }
+    .section-container {
+      display: none;
+      max-width: 1050px;
+      margin: 25px auto 80px;
+      padding: 28px;
+      background: var(--bg-panel);
+      border: 2px solid var(--border-wood);
+      border-radius: 16px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.85);
+    }
+    .section-container.active { display: block; }
+    h2.section-title {
+      font-family: 'Cinzel Decorative', cursive;
+      color: var(--gold);
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(229, 184, 75, 0.3);
+      padding-bottom: 10px;
+    }
+    .warning-box {
+      background: rgba(185, 28, 28, 0.22);
+      border: 2px solid #ef4444;
+      padding: 16px;
+      border-radius: 10px;
+      margin-bottom: 25px;
+      color: #fecaca;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .form-group { margin-bottom: 15px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label {
+      display: block;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 6px;
+      font-size: 0.92rem;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      background: rgba(6, 12, 9, 0.9);
+      border: 1px solid #3f5247;
+      border-radius: 8px;
+      color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.95rem;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--rune-blue);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+    }
+    .submit-btn {
+      background: linear-gradient(90deg, #b45309, #d97706);
+      color: #fff;
+      font-family: 'Cinzel Decorative', cursive;
+      font-weight: bold;
+      font-size: 1.05rem;
+      padding: 15px 25px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+    }
+    .submit-btn:hover { filter: brightness(1.15); }
+    .search-bar { display: flex; gap: 15px; margin-bottom: 25px; }
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 22px;
+    }
+    .game-card {
+      background: rgba(10, 20, 16, 0.95);
+      border: 1px solid #2d4237;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: 0.3s;
+    }
+    .game-card:hover { border-color: var(--rune-blue); transform: translateY(-4px); }
+    .game-media { width: 100%; height: 180px; object-fit: cover; background: #000; }
+    .game-info { padding: 16px; }
+    .game-info h3 { color: var(--gold); font-size: 1.25rem; margin-bottom: 5px; }
+    .creator-tag { font-size: 0.85rem; color: #7dd3fc; margin-bottom: 10px; display: block; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 0.78rem;
+      font-weight: bold;
+      background: rgba(168, 85, 247, 0.25);
+      border: 1px solid var(--mushroom-purple);
+      margin-right: 5px;
+      margin-bottom: 8px;
+    }
+    .card-actions { display: flex; gap: 10px; padding: 14px 16px; background: rgba(0,0,0,0.3); }
+    .btn-small {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      font-size: 0.88rem;
+    }
+    .btn-preview { background: var(--mushroom-purple); color: #fff; }
+    .btn-apk { background: #0284c7; color: #fff; }
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+    }
+    .modal-box {
+      background: #101f19;
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      max-width: 800px;
+      width: 100%;
+      padding: 22px;
+      position: relative;
+    }
+    .timer-banner {
+      background: #7c2d12;
+      color: #ffedd5;
+      padding: 10px;
+      text-align: center;
+      font-weight: bold;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+    .whatsapp-card {
+      background: rgba(22, 101, 52, 0.25);
+      border: 2px solid #22c55e;
+      padding: 22px;
+      border-radius: 12px;
+      text-align: center;
+    }
+    .whatsapp-btn {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 14px 24px;
+      background: #22c55e;
+      color: #052e16;
+      font-weight: 900;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 1.05rem;
+    }
+    @media (max-width: 768px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 2rem; }
+      nav button { margin-left: 10px; font-size: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo" onclick="showSection('home')">🍄 YGGDRASIL ARCADE</div>
+    <nav>
+      <button onclick="showSection('home')">Início</button>
+      <button onclick="showSection('download')">Baixar Jogos</button>
+      <button onclick="showSection('publish')">Publicar APK</button>
+      <button onclick="showSection('support')">Suporte</button>
+    </nav>
+  </header>
+
+  <main id="home" class="hero">
+    <h1>O Portal dos Jogos Místicos</h1>
+    <p>Explore mundos criados por desenvolvedores independentes ou envie sua criação APK para a floresta.</p>
+    <div class="main-buttons">
+      <button class="rune-btn btn-publish" onclick="showSection('publish')">⚡ Publicar Jogo (APK)</button>
+      <button class="rune-btn btn-download" onclick="showSection('download')">🛡️ Baixar Jogos</button>
+    </div>
+  </main>
+
+  <div id="secret-panda" onclick="openPandaModal()" title="">
+    <svg viewBox="0 0 100 100" xmlns="http://w3.org">
+    <svg viewBox="0 0 100 100" xmlns="http://w3.org">
+      <circle cx="25" cy="25" r="14" fill="#1a1a1a"/>
+      <circle cx="75" cy="25" r="14" fill="#1a1a1a"/>
+      <ellipse cx="36" cy="50" rx="9" ry="12" transform="rotate(-15 36 50)" fill="#1a1a1a"/>
+      <ellipse cx="64" cy="50" rx="9" ry="12" transform="rotate(15 64 50)" fill="#1a1a1a"/>
+      <circle cx="38" cy="48" r="2.5" fill="#fff"/>
+      <circle cx="62" cy="48" r="2.5" fill="#fff"/>
+      <ellipse cx="50" cy="63" rx="6" ry="4" fill="#1a1a1a"/>
+      <path d="M 43 70 Q 50 76 57 70" stroke="#1a1a1a" stroke-width="3" fill="none"/>
+    </svg>
+  </div>
+
+  <section id="publish" class="section-container">
+    <h2 class="section-title">Submeter Jogo para Análise da Guardiã</h2>
+    <div class="warning-box">
+      <strong>⚠️ AVISO IMPORTANTE DE SEGURANÇA:</strong><br>
+      Para a proteção de todos os jogadores que baixam arquivos neste portal, <strong>todos os jogos passam por uma revisão manual rigorosa antes de ficarem públicos</strong>. Se a descrição ou qualquer resposta preenchida abaixo não corresponder exatamente ao que existe dentro do jogo, o arquivo será <strong>completamente descartado e excluído</strong> do site sem aviso prévio.
+    </div>
+
+    <form id="publish-form" onsubmit="handlePublish(event)">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Apelido do Criador (Único no site) *</label>
+          <input type="text" id="creator_nickname" required placeholder="Ex: MestreDasRunas" />
+        </div>
+        <div class="form-group">
+          <label>Senha do Criador (Para publicar futuros jogos com este apelido) *</label>
+          <input type="password" id="creator_password" required placeholder="Escolha uma senha simples para lembrar" />
+        </div>
+        <div class="form-group">
+          <label>Nome do Jogo *</label>
+          <input type="text" id="game_title" required placeholder="Ex: A Lenda do Cogumelo de Ferro" />
+        </div>
+        <div class="form-group">
+          <label>Idade Mínima Recomendada *</label>
+          <select id="min_age" required>
+            <option value="Livre">Livre para todas as idades</option>
+            <option value="10+">10 anos ou mais</option>
+            <option value="12+">12 anos ou mais</option>
+            <option value="14+">14 anos ou mais</option>
+            <option value="16+">16 anos ou mais</option>
+            <option value="18+">18 anos ou mais</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Arquivo do Jogo (Apenas formato .APK) *</label>
+          <input type="file" id="apk_file" accept=".apk" required />
+        </div>
+        <div class="form-group">
+          <label>Vídeo ou Imagem de Gameplay *</label>
+          <input type="file" id="media_file" accept="image/*,video/mp4,video/webm" required />
+        </div>
+        <div class="form-group">
+          <label>Tempo limite da Prévia no Site (5 a 8 minutos) *</label>
+          <select id="preview_minutes" required>
+            <option value="5">5 minutos</option>
+            <option value="6">6 minutos</option>
+            <option value="7">7 minutos</option>
+            <option value="8">8 minutos</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Link da Versão Web/HTML5 para jogar no navegador (Opcional)</label>
+          <input type="url" id="web_preview_url" placeholder="https://... (Se vazio, o vídeo de gameplay será usado na prévia)" />
+        </div>
+        <div class="form-group full">
+          <label>Descrição completa do jogo (Mecânicas, objetivos e história) *</label>
+          <textarea id="description" rows="4" required placeholder="Descreva com detalhes como o jogo funciona..."></textarea>
+        </div>
+        <div class="form-group full">
+          <label>O jogo possui algum modo de acessar sites externos ou links por dentro dele? Explique com detalhes *</label>
+          <textarea id="external_links_info" rows="2" required placeholder="Ex: Não possui acesso à internet / Possui apenas um botão para o nosso Instagram..."></textarea>
+        </div>
+        <div class="form-group full">
+          <label>O jogo contém propagandas / anúncios? Explique como e quando aparecem *</label>
+          <textarea id="ads_info" rows="2" required placeholder="Ex: Sem propagandas / Aparece um vídeo curto apenas se o jogador quiser reviver..."></textarea>
+        </div>
+        <div class="form-group full">
+          <label>O jogo foi inspirado em alguma franquia, artista ou outro jogo? Cite os nomes *</label>
+          <textarea id="inspiration_info" rows="2" required placeholder="Ex: Inspirado na estética de Hollow Knight e na trilha sonora de Wardruna / Criação 100% original..."></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Outras informações relevantes (Coleta de dados, compras internas, permissões pedidas no celular) *</label>
+          <textarea id="extra_safety_info" rows="2" required placeholder="Detalhe se o jogo pede acesso à câmera, localização, microfone ou se é totalmente offline..."></textarea>
+        </div>
+      </div>
+      <button type="submit" class="submit-btn" id="btn-submit-game">Enviar Jogo para Revisão da Administradora</button>
+    </form>
+  </section>
+
+  <section id="download" class="section-container">
+    <h2 class="section-title">Jogos Revisados e Aprovados</h2>
+    <p style="margin-bottom: 20px; color: #94a3b8;">Todos os títulos abaixo foram testados e verificados manualmente pela Administradora.</p>
+    <div class="search-bar">
+      <input type="text" id="search-input" onkeyup="filterGames()" placeholder="🔍 Pesquisar pelo nome do jogo ou apelido do criador..." />
+    </div>
+    <div id="games-list" class="games-grid">
+      <p>Carregando jogos da floresta...</p>
+    </div>
+  </section>
+
+  <section id="support" class="section-container">
+    <h2 class="section-title">Suporte & Contato com a Administradora</h2>
+    <div class="whatsapp-card">
+      <h3 style="color: #86efac; font-size: 1.35rem; margin-bottom: 10px;">Precisa de ajuda ou quer saber sobre a aprovação do seu jogo?</h3>
+      <p>Se você tiver dúvidas sobre o envio de APKs, recuperação de senha do seu apelido de criador ou quiser saber o motivo pelo qual seu jogo não foi aprovado na revisão, entre em contato diretamente pelo WhatsApp oficial:</p>
+      <a class="whatsapp-btn" href="https://wa.me." target="_blank">
+        📱 Chamar no WhatsApp: +55 11 97095-5229
+      </a>
+    </div>
+  </section>
+
+  <section id="admin-panel" class="section-container">
+    <h2 class="section-title">🐼 Santuário da Administradora (Revisão de APKs)</h2>
+    <p style="margin-bottom: 20px;">Verifique os arquivos e respostas abaixo. Se algo não condizer com o jogo real, clique em <strong>Descartar e Excluir</strong>.</p>
+    <div id="pending-games-list"></div>
+  </section>
+
+  <div id="preview-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="timer-banner" id="timer-display">⏳ Tempo restante da prévia: 05:00</div>
+      <div id="preview-content" style="text-align: center;"></div>
+      <button onclick="closePreview()" class="submit-btn" style="background: #475569; margin-top: 15px;">Fechar Prévia</button>
+    </div>
+  </div>
+
+  <div id="panda-modal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 400px; text-align: center;">
+      <h3 style="font-family: 'Cinzel Decorative', cursive; color: var(--gold); margin-bottom: 15px;">Acesso Restrito</h3>
+      <input type="password" id="admin-pass-input" placeholder="Digite a chave secreta..." style="margin-bottom: 15px;" />
+      <button onclick="verifyAdminPassword()" class="submit-btn">Entrar</button>
+      <button onclick="document.getElementById('panda-modal').style.display='none'" style="background:none; border:none; color:#94a3b8; margin-top:12px; cursor:pointer;">Cancelar</button>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://supabase.co';
+    const SUPABASE_ANON_KEY = 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_0aSBVfjMRlffBZFvEFUDyw_vksMaDTJ';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let allApprovedGames = [];
+    let currentAdminPassword = '';
+    let previewInterval = null;
+
+    function showSection(sectionId) {
+      document.querySelectorAll('.hero, .section-container').forEach(el => {
+        el.style.display = 'none';
+        el.classList.remove('active');
+      });
+      const target = document.getElementById(sectionId);
+      if (sectionId === 'home') {
+        target.style.display = 'block';
+      } else {
+        target.classList.add('active');
+        target.style.display = 'block';
+      }
+      if (sectionId === 'download') loadApprovedGames();
+    }
+
+    async function hashText(text) {
+      const msgBuffer = new TextEncoder().encode(text);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function handlePublish(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-submit-game');
+      btn.disabled = true;
+      btn.innerText = 'Enviando arquivos para o santuário... Aguarde...';
+
+      try {
+        const nickname = document.getElementById('creator_nickname').value.trim();
+        const creatorPass = document.getElementById('creator_password').value;
+        const passHash = await hashText(creatorPass);
+
+        const { data: existingCreator } = await supabaseClient
+          .from('criadores')
+          .select('*')
+          .eq('nickname', nickname)
+          .single();
+
+        if (existingCreator) {
+          if (existingCreator.password_hash !== passHash) {
